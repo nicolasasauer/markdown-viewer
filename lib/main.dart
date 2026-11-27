@@ -3,7 +3,19 @@ import 'package:flutter/material.dart';
 import 'src/l10n.dart';
 import 'src/viewer_page.dart';
 
-void main() => runApp(const MarkdownViewerApp());
+/// Set by the screenshot workflow (`--dart-define=SCREENSHOTS=true`). Flutter
+/// only publishes its semantics tree while an accessibility service is
+/// running; without it `uiautomator dump` sees no buttons to tap.
+const _screenshots = bool.fromEnvironment('SCREENSHOTS');
+
+void main() {
+  if (_screenshots) {
+    WidgetsFlutterBinding.ensureInitialized();
+    // The handle is never disposed, so semantics stay on for the whole run.
+    SemanticsBinding.instance.ensureSemantics();
+  }
+  runApp(const MarkdownViewerApp());
+}
 
 class MarkdownViewerApp extends StatefulWidget {
   const MarkdownViewerApp({super.key});
