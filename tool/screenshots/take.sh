@@ -38,6 +38,14 @@ tap() {
     sleep 2
   done
   echo "::warning::could not find '$1' on screen"
+  echo "::group::UI dump while looking for '$1'"
+  python3 - /tmp/ui.xml <<'PY' || true
+import sys, xml.etree.ElementTree as ET
+for n in ET.parse(sys.argv[1]).iter("node"):
+    d, t = n.get("content-desc") or "", n.get("text") or ""
+    print(n.get("class"), repr(d), repr(t), n.get("bounds"), "clickable=" + str(n.get("clickable")))
+PY
+  echo "::endgroup::"
   mkdir -p debug
   cp /tmp/ui.xml "debug/ui-missing-$(echo "$1" | tr -c 'a-zA-Z0-9' '_').xml" 2>/dev/null
   return 1
