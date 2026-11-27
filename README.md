@@ -5,11 +5,11 @@ A small Android app for reading and editing Markdown (`.md`) files. It shows up 
 
 <p>
   <img src="docs/screenshots/01-phone-preview-light.png" width="200" alt="Preview">
-  <img src="docs/screenshots/02-phone-preview-scrolled-light.png" width="200" alt="Preview, scrolled">
+  <img src="docs/screenshots/03-phone-edit-light.png" width="200" alt="Editor">
   <img src="docs/screenshots/04-phone-preview-dark.png" width="200" alt="Preview, dark">
 </p>
 <p>
-  <img src="docs/screenshots/05-tablet-preview-dark.png" width="600" alt="Tablet, dark">
+  <img src="docs/screenshots/06-tablet-split-dark.png" width="600" alt="Split view">
 </p>
 
 Screenshots are taken automatically on an Android emulator by `.github/workflows/screenshots.yml`.
@@ -94,7 +94,13 @@ GitHub Actions:
 
 - `build.yml`: analyze, tests, split APKs and an App Bundle (`.aab`) as artifacts
 - `screenshots.yml`: starts an Android emulator, opens `tool/screenshots/sample.md` via a
-  real VIEW intent and commits phone and tablet screenshots to `docs/screenshots/`
+  real VIEW intent and commits phone and tablet screenshots to `docs/screenshots/`.
+  It builds with `--dart-define=SCREENSHOTS=true`, which switches Flutter's semantics
+  tree on (see `lib/main.dart`) so `uiautomator` can find and tap the buttons.
+
+Both workflows pin the Flutter version (`flutter-version` in the workflow files);
+raise it deliberately, together with the Android Gradle Plugin in
+`android/settings.gradle.kts` if Flutter asks for it.
 
 ### Release signing
 
