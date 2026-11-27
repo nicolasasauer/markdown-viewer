@@ -5,11 +5,11 @@ A small Android app for reading and editing Markdown (`.md`) files. It shows up 
 
 <p>
   <img src="docs/screenshots/01-phone-preview-light.png" width="200" alt="Preview">
-  <img src="docs/screenshots/03-phone-edit-light.png" width="200" alt="Editor">
+  <img src="docs/screenshots/02-phone-preview-scrolled-light.png" width="200" alt="Preview, scrolled">
   <img src="docs/screenshots/04-phone-preview-dark.png" width="200" alt="Preview, dark">
 </p>
 <p>
-  <img src="docs/screenshots/06-tablet-split-dark.png" width="600" alt="Split view">
+  <img src="docs/screenshots/05-tablet-preview-dark.png" width="600" alt="Tablet, dark">
 </p>
 
 Screenshots are taken automatically on an Android emulator by `.github/workflows/screenshots.yml`.
@@ -58,6 +58,7 @@ Modes at the top, plus split view on wide screens:
 | Formatting actions (pure text edits) | `lib/src/markdown_format.dart` |
 | Markdown → print-friendly HTML (PDF export) | `lib/src/print_html.dart` |
 | About dialog, app name and version | `lib/src/about.dart` |
+| Sample document (*Sample* in ⋮ and on the start screen) | `lib/src/sample.dart` |
 | Translations (German / English), generated with `flutter gen-l10n` | `lib/l10n/` |
 
 Rendering uses [`flutter_markdown_plus`](https://pub.dev/packages/flutter_markdown_plus).
