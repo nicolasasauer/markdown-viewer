@@ -10,9 +10,8 @@ const _screenshots = bool.fromEnvironment('SCREENSHOTS');
 
 void main() {
   if (_screenshots) {
-    WidgetsFlutterBinding.ensureInitialized();
     // The handle is never disposed, so semantics stay on for the whole run.
-    SemanticsBinding.instance.ensureSemantics();
+    WidgetsFlutterBinding.ensureInitialized().ensureSemantics();
   }
   runApp(const MarkdownViewerApp());
 }
