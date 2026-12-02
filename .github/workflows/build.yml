@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # the release step creates the tag and the release
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -32,6 +34,7 @@ jobs:
       #   KEY_ALIAS          key alias
       #   KEY_PASSWORD       optional, defaults to KEYSTORE_PASSWORD (same for PKCS12 keystores)
       - name: Set up release signing
+        id: signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -49,8 +52,10 @@ jobs:
           keyAlias=$KEY_ALIAS
           keyPassword=${KEY_PASSWORD:-$KEYSTORE_PASSWORD}
           PROPS
+          echo "signed=true" >> "$GITHUB_OUTPUT"
 
       - run: flutter build apk --release --split-per-abi
+      - run: flutter build apk --release # universal APK, runs on every device
       - run: flutter build appbundle --release
       - uses: actions/upload-artifact@v4
         with:
@@ -60,3 +65,48 @@ jobs:
         with:
           name: markdown-viewer-aab
           path: build/app/outputs/bundle/release/app-release.aab
+
+      # GitHub release with the APKs as downloads. Published from main whenever
+      # the version in pubspec.yaml has no release yet, so to release a new
+      # version, raise `version:` in pubspec.yaml and merge to main.
+      - name: Collect release files
+        id: release
+        run: |
+          version=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
+          test -n "$version"
+          mkdir release
+          cp build/app/outputs/flutter-apk/app-release.apk "release/markdown-viewer-$version.apk"
+          for apk in build/app/outputs/flutter-apk/app-*-release.apk; do
+            abi=$(basename "$apk" | sed 's/^app-\(.*\)-release\.apk$/\1/')
+            cp "$apk" "release/markdown-viewer-$version-$abi.apk"
+          done
+          ls -l release
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Publish GitHub release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.release.outputs.version }}
+          SIGNED: ${{ steps.signing.outputs.signed }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "::notice::Release v$VERSION already exists, nothing to publish."
+            exit 0
+          fi
+          if [ "$SIGNED" != "true" ]; then
+            echo "::warning::No release published: the APKs are signed with the debug key (signing secrets missing)."
+            exit 0
+          fi
+          cat > notes.md <<NOTES
+          ## Download
+
+          - **markdown-viewer-$VERSION.apk**: works on every device. Take this one if unsure.
+          - **markdown-viewer-$VERSION-arm64-v8a.apk**: smaller, for current phones and tablets.
+          - The other files are for older 32-bit devices (armeabi-v7a) and emulators (x86_64).
+
+          NOTES
+          gh release create "v$VERSION" release/*.apk \
+            --target "$GITHUB_SHA" \
+            --title "Markdown Viewer $VERSION" \
+            --notes-file notes.md \
+            --generate-notes
